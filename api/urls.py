@@ -1,5 +1,6 @@
 from django.urls import path
-# from .api import views
+from . import views
 urlpatterns = [
-    
+    path('getTeachers/', views.getTeachers),
+    path('postTeacher/', views.postTeacher)
 ]

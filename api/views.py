@@ -1,15 +1,30 @@
 from django.shortcuts import render
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
-from rest_framework.serializer import Serializer
-
-from .models import Curso
-from .serializers import CursoSerializer
+from rest_framework.permissions import IsAuthenticated, AllowAny
+from rest_framework.decorators import api_view, permission_classes
+from rest_framework import status
+from .models import Course, Teacher
+from .serializers import CourseSerializer, TeacherSerializer
 # Create your views here.
 
 @api_view(['GET'])
 def getCursos(req):
-    cursos = Curso.objects.all()
-    serializer = CursoSerializer(cursos,many=True)
+    cursos = Course.objects.all()
+    serializer = CourseSerializer(cursos,many=True)
     return Response(serializer.data)
 
+@api_view(['GET'])
+def getTeachers(req):
+    query = Teacher.objects.all()
+    serializer = TeacherSerializer(query, many=True)
+    return Response(serializer.data)
+@api_view(['POST'])
+@permission_classes([AllowAny])
+def postTeacher(request):
+    data = request.data
+    serializer = TeacherSerializer(data=request.data)
+    if serializer.is_valid():
+            serializer.save()
+            return Response(serializer.data, status=status.HTTP_201_CREATED)
+    return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)

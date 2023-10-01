@@ -8,10 +8,8 @@ class Course(models.Model):
     year = models.DateField()
     catedras = models.IntegerField()
     ayudantias = models.IntegerField()
-
 class Teacher(models.Model):
     name = models.CharField(max_length=255)
-
 
 class Section(models.Model):
     course = models.ForeignKey(Course, on_delete=models.CASCADE)
