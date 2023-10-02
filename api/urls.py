@@ -2,5 +2,9 @@ from django.urls import path
 from . import views
 urlpatterns = [
     path('getTeachers/', views.getTeachers),
-    path('postTeacher/', views.postTeacher)
+    path('postTeacher/', views.postTeacher),
+    path('getCourses/', views.getCourses),
+    path('postCourse/', views.postCourse),
+    path('getSemester/', views.getSemester),
+    path('postSemester/', views.postSemester),
 ]
