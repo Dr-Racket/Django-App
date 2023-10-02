@@ -2,14 +2,20 @@ from django.db import models
 from django.contrib.auth.models import AbstractUser
 
 # Create your models here.
+
+class Teacher(models.Model):
+    name = models.CharField(max_length=255)
+
+class Semester(models.Model):
+    year = models.IntegerField()
+    number = models.IntegerField()
+
 class Course(models.Model):
     name = models.CharField(max_length=255)
     code = models.CharField(max_length=60)
-    year = models.DateField()
+    semester = models.IntegerField()
     catedras = models.IntegerField()
     ayudantias = models.IntegerField()
-class Teacher(models.Model):
-    name = models.CharField(max_length=255)
 
 class Section(models.Model):
     course = models.ForeignKey(Course, on_delete=models.CASCADE)
