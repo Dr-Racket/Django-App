@@ -29,8 +29,8 @@ def getTeachers(req):
     serializer = TeacherSerializer(query, many=True)
     return Response(serializer.data)
 
+
 @api_view(['POST'])
-@permission_classes([AllowAny])
 def postTeacher(request):
     data = request.data
     serializer = TeacherSerializer(data=request.data)
@@ -38,6 +38,7 @@ def postTeacher(request):
             serializer.save()
             return Response(serializer.data, status=status.HTTP_201_CREATED)
     return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
 
 @api_view(['POST'])
 def postSemester(req):
@@ -47,6 +48,7 @@ def postSemester(req):
           serializer.save()
           return Response(serializer.data, status=status.HTTP_201_CREATED)
     return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
 
 @api_view(['GET'])
 def getSemester(req):
