@@ -4,6 +4,6 @@ from django.urls import include
 # from .api import views
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('', include('users.url')),
+    path('users/', include('users.url')),
     path('api/', include('api.urls')),
 ]

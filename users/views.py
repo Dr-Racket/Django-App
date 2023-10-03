@@ -13,17 +13,22 @@ from .serializers import  UserSerializer, UserSerializerToken
 
 
 class MyTokenObtainPairSerializer(TokenObtainPairSerializer):
-    def validate(self, attrs):
-        data = super().validate(attrs)
-
-        serializers = UserSerializerToken(self.user).data
-
-        for token, user in serializers.items():
-            data[token] = user
-
-        return data
+    @classmethod
+    def get_token(cls, user):
+        token = super().get_token(user)
+        token['username'] = user.username
+        return token
 
 class MyTokenObtainPairView(TokenObtainPairView):
     serializer_class = MyTokenObtainPairSerializer
 
 
+@api_view(['GET'])
+def get_routes(request):
+    """returns a view containing all the possible routes"""
+    routes = [
+        '/api/token',
+        '/api/token/refresh'
+    ]
+
+    return Response(routes)
