@@ -29,6 +29,12 @@ def getTeachers(req):
     serializer = TeacherSerializer(query, many=True)
     return Response(serializer.data)
 
+@api_view(['DELETE'])
+@permission_classes([AllowAny])
+def deleteTeacher(request,pk):
+    teacher = Teacher.objects.get(id=pk)
+    teacher.delete()
+    return Response('Blog Eliminado')
 
 @api_view(['POST'])
 def postTeacher(request):
