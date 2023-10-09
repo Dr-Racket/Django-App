@@ -45,6 +45,19 @@ def deleteCourse(request):
     course.delete()
     return Response('Curso eliminado', status = status.HTTP_200_OK)
 
+@api_view(['PUT'])
+@permission_classes([AllowAny])
+def putCourse(request):
+    data = request.data
+    course = Course.objects.filter(name = data["name"]).first()
+    serializer = CourseSerializer(instance=course, data=data)
+    if serializer.is_valid():
+        serializer.save()
+    else:
+        return Response(serializer.errors, status=status.HTTP_401_UNAUTHORIZED)
+    return Response(serializer.data)
+
+
 @api_view(['POST'])
 def postTeacher(request):
     data = request.data
