@@ -34,7 +34,16 @@ def getTeachers(req):
 def deleteTeacher(request,pk):
     teacher = Teacher.objects.get(id=pk)
     teacher.delete()
-    return Response('Blog Eliminado')
+    return Response('')
+
+
+@api_view(['DELETE'])
+@permission_classes([AllowAny])
+def deleteCourse(request):
+    print(request.data["name"])
+    course = Course.objects.filter(name=request.data["name"])
+    course.delete()
+    return Response('Curso eliminado', status = status.HTTP_200_OK)
 
 @api_view(['POST'])
 def postTeacher(request):

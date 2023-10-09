@@ -4,6 +4,7 @@ urlpatterns = [
     path('getTeachers/', views.getTeachers),
     path('postTeacher/', views.postTeacher),
     path('getCourses/', views.getCourses),
+    path('deleteCourse/', views.deleteCourse),
     path('postCourse/', views.postCourse),
     path('getSemester/', views.getSemester),
     path('postSemester/', views.postSemester),
