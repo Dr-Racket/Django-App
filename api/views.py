@@ -37,13 +37,18 @@ def deleteTeacher(request,pk):
     return Response('')
 
 
-@api_view(['DELETE'])
+api_view(['DELETE'])
 @permission_classes([AllowAny])
-def deleteCourse(request):
-    print(request.data["name"])
-    course = Course.objects.filter(name=request.data["name"])
+def deleteCourse(request, pk):
+    try:
+        # Busca el curso por su clave primaria (id)
+        course = Course.objects.get(id=pk)
+    except Course.DoesNotExist:
+        return Response('El curso no existe', status=status.HTTP_404_NOT_FOUND)
+
+    # Elimina el curso
     course.delete()
-    return Response('Curso eliminado', status = status.HTTP_200_OK)
+    return Response('Curso eliminado', status=status.HTTP_204_NO_CONTENT)
 
 @api_view(['PUT'])
 @permission_classes([AllowAny])
