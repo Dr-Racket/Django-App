@@ -37,7 +37,7 @@ def deleteTeacher(request,pk):
     return Response('')
 
 
-api_view(['DELETE'])
+@api_view(['DELETE'])
 @permission_classes([AllowAny])
 def deleteCourse(request, pk):
     try:
