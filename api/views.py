@@ -90,20 +90,3 @@ def getSemester(req):
     return Response(serializer.data)
 
 
-@api_view(['PUT'])
-def modifyCourse(req):
-    if req.method == 'PUT':
-        data = req.data
-        newname = data.get('new_name')
-        oldname = data.get('old_name')
-
-        try:
-            curso = Course.objects.get(name=oldname)
-            curso.name = newname
-            curso.save()
-            serializer = CourseSerializer(curso)
-            return Response(serializer.data, status=status.HTTP_200_OK)
-        except Course.DoesNotExist:
-            return Response('El curso no existe', status=status.HTTP_404_NOT_FOUND)
-    
-    return Response('Método no permitido', status=status.HTTP_405_METHOD_NOT_ALLOWED)
