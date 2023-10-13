@@ -2,14 +2,14 @@ from rest_framework import serializers
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
-from django.contrib.auth.hashers import make_password  
+from django.contrib.auth.hashers import make_password
 from rest_framework import status
 
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 from rest_framework_simplejwt.views import TokenObtainPairView
 
 from .models import User
-from .serializers import  UserSerializer, UserSerializerToken
+from .serializers import UserSerializer, UserSerializerToken
 
 
 class MyTokenObtainPairSerializer(TokenObtainPairSerializer):
@@ -17,18 +17,33 @@ class MyTokenObtainPairSerializer(TokenObtainPairSerializer):
     def get_token(cls, user):
         token = super().get_token(user)
         token['username'] = user.username
+        token['isAdmin'] = user.is_staff  # Incluye la información de si es administrador o no
         return token
+
 
 class MyTokenObtainPairView(TokenObtainPairView):
     serializer_class = MyTokenObtainPairSerializer
 
 
 @api_view(['GET'])
+@permission_classes([IsAuthenticated])  # Agrega esta decoración para requerir autenticación
+def get_user_info(request):
+    """Obtener información del usuario actual, incluyendo si es administrador."""
+    user = request.user
+    user_data = {
+        'id': user.id,
+        'username': user.username,
+        'email': user.email,
+        'isAdmin': user.is_staff  # Incluye la información de si es administrador
+    }
+    return Response(user_data)
+
+
+@api_view(['GET'])
 def get_routes(request):
-    """returns a view containing all the possible routes"""
+    """Devuelve una vista que contiene todas las rutas posibles."""
     routes = [
         '/api/token',
         '/api/token/refresh'
     ]
-
     return Response(routes)

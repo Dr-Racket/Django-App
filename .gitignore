@@ -25,3 +25,4 @@ users/__pycache__/url.cpython-38.pyc
 users/__pycache__/views.cpython-38.pyc
 users/migrations/__pycache__/0001_initial.cpython-38.pyc
 users/migrations/__pycache__/__init__.cpython-38.pyc
+db.sqlite3
