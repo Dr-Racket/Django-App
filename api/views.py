@@ -90,3 +90,40 @@ def getSemester(req):
     return Response(serializer.data)
 
 
+@api_view(['POST'])
+def postAlgorithm(request):
+    data = request.data
+    try:
+        if 'key' in data and 'value' in data:
+            key = data['key']
+            value = data['value']
+            
+            request.session[key] = value
+
+            return Response({'message': 'Datos guardados en el localStorage del cliente.'}, status=status.HTTP_200_OK)
+        else:
+            return Response({'message': 'Faltan datos en la solicitud.'}, status=status.HTTP_400_BAD_REQUEST)
+    except Exception as e:
+        return Response({'message': 'Error al guardar datos en el localStorage: ' + str(e)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+    
+
+
+@api_view(['POST', 'DELETE'])
+def deleteAlgorithm(request):
+    data = request.data
+    try:
+        if 'key' in data:
+            key = data['key']
+            if request.method == 'DELETE':
+                if key in request.session:
+                    del request.session[key]
+                    return Response({'message': f'Clave "{key}" eliminada del localStorage del cliente.'}, status=status.HTTP_200_OK)
+                else:
+                    return Response({'message': f'Clave "{key}" no encontrada en el localStorage del cliente.'}, status=status.HTTP_404_NOT_FOUND)
+            else:
+                return Response({'message': 'Método no válido. Utiliza DELETE para eliminar datos del localStorage.'}, status=status.HTTP_400_BAD_REQUEST)
+        else:
+            return Response({'message': 'Faltan datos en la solicitud. Proporciona la clave (key) a eliminar.'}, status=status.HTTP_400_BAD_REQUEST)
+    except Exception as e:
+        return Response({'message': 'Error al eliminar datos del localStorage: ' + str(e)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+

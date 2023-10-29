@@ -8,7 +8,7 @@ WORKDIR /app
 COPY requirements.txt .
 
 # Instala las dependencias desde el archivo de requisitos
-Run pip install --upgrade pip
+RUN pip install --upgrade pip
 RUN pip install -r requirements.txt
 
 # Copia todo el contenido de tu proyecto Django al contenedor
