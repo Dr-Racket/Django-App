@@ -5,7 +5,7 @@ from django.contrib.auth.models import AbstractUser
 
 class Teacher(models.Model):
     name = models.CharField(max_length=255)
-    #type = models.CharField(max_length=255) #Tipo de profesor (academico, part time, adjunto)
+    type = models.CharField(max_length=255) #Tipo de profesor (academico, part time, adjunto)
 
 # easteregg
 
@@ -21,7 +21,7 @@ class Course(models.Model):
     name = models.CharField(max_length=255)
     code = models.CharField(max_length=60)
     semester = models.IntegerField() #1 to 2
-    #semesterincareer = models.IntegerField() #1 to 10
+    semesterincareer = models.IntegerField() #1 to 10
     catedras = models.IntegerField()
     ayudantias = models.IntegerField()
 

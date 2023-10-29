@@ -17,6 +17,7 @@ class Migration(migrations.Migration):
                 ('name', models.CharField(max_length=255)),
                 ('code', models.CharField(max_length=60)),
                 ('year', models.DateField()),
+                ('semestreincareer', models.IntegerField()),
                 ('catedras', models.IntegerField()),
                 ('ayudantias', models.IntegerField()),
             ],
