@@ -90,15 +90,15 @@ def getSemester(req):
     serializer = SemesterSerializer(query, many=True)
     return Response(serializer.data)
 
-@api_view(['GET'])
+@api_view(['POST'])
 @permission_classes([AllowAny])
 def postAlgorithm(request):
     data = request.data
 
     #horarios = gurobi(data)
     horarios = 0
-
-    return Response(horarios, status=status.HTTP_201_CREATED)
+    print(data)
+    return Response(data, status=status.HTTP_201_CREATED)
 
 """
 def get_algorithm_data(algorithm_id):
