@@ -2,9 +2,9 @@ pip install virtualenv
 
 python -m venv env
 
-./env/bin/activate
+CMD> \env\Scripts\activate
 
-pip3 install django djangorestframework django-cors-header djangorestframework-simplejwt pytz, sqlparse asgiref
+pip install -r requirements.txt
 
 django-admin
 
