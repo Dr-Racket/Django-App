@@ -16,7 +16,6 @@ urlpatterns = [
     path('deleteCourse/<int:pk>/', views.deleteCourse),
     path('deleteTeacher/<int:pk>/', views.deleteTeacher),
 
-    #Rutas para el algoritmo
-    path('postAlgorithm/', views.postAlgorithm),
-    path('deleteAlgorithm/', views.deleteAlgorithm),
+    path('postAlgorithm',views.postAlgorithm),
+    path('deleteAlgorithm', views.deleteAlgorithm),
 ]

@@ -6,6 +6,7 @@ from rest_framework.decorators import api_view, permission_classes
 from rest_framework import status
 from .models import Course, Teacher, Semester
 from .serializers import CourseSerializer, TeacherSerializer, SemesterSerializer
+
 # Create your views here.
 
 @api_view(['GET'])
@@ -89,25 +90,21 @@ def getSemester(req):
     serializer = SemesterSerializer(query, many=True)
     return Response(serializer.data)
 
-
-@api_view(['POST'])
+@api_view(['GET'])
+@permission_classes([AllowAny])
 def postAlgorithm(request):
     data = request.data
-    try:
-        if 'key' in data and 'value' in data:
-            key = data['key']
-            value = data['value']
-            
-            request.session[key] = value
 
-            return Response({'message': 'Datos guardados en el localStorage del cliente.'}, status=status.HTTP_200_OK)
-        else:
-            return Response({'message': 'Faltan datos en la solicitud.'}, status=status.HTTP_400_BAD_REQUEST)
-    except Exception as e:
-        return Response({'message': 'Error al guardar datos en el localStorage: ' + str(e)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
-    
+    #horarios = gurobi(data)
+    horarios = 0
 
+    return Response(horarios, status=status.HTTP_201_CREATED)
 
+"""
+def get_algorithm_data(algorithm_id):
+    algorithm_data = TempStorage.objects.get(id=algorithm_id).data
+    return algorithm_data
+"""
 @api_view(['POST', 'DELETE'])
 def deleteAlgorithm(request):
     data = request.data

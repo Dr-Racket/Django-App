@@ -38,3 +38,7 @@ class User(AbstractBaseUser, PermissionsMixin):
     objects     = CustomAccountManager()
     USERNAME_FIELD = 'email'
     REQUIRED_FIELDS = ['username', 'first_name']
+
+class TempStorage(models.Model):
+    data = models.JSONField()  # Guarda los datos entregados
+    user = models.ForeignKey(User, on_delete=models.CASCADE)

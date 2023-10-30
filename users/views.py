@@ -1,6 +1,6 @@
 from rest_framework import serializers
 from rest_framework.decorators import api_view, permission_classes
-from rest_framework.permissions import IsAuthenticated
+from rest_framework.permissions import IsAuthenticated, AllowAny
 from rest_framework.response import Response
 from django.contrib.auth.hashers import make_password
 from rest_framework import status
@@ -8,7 +8,7 @@ from rest_framework import status
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 from rest_framework_simplejwt.views import TokenObtainPairView
 
-from .models import User
+from .models import User, TempStorage
 from .serializers import UserSerializer, UserSerializerToken
 
 
@@ -36,6 +36,9 @@ def get_user_info(request):
         'email': user.email,
         'isAdmin': user.is_staff  # Incluye la información de si es administrador
     }
+
+    print(user)
+    print(user_data)
     return Response(user_data)
 
 
@@ -47,3 +50,4 @@ def get_routes(request):
         '/api/token/refresh'
     ]
     return Response(routes)
+

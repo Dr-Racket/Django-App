@@ -1,5 +1,6 @@
 from django.db import models
 from django.contrib.auth.models import AbstractUser
+from sys import path
 
 # Create your models here.
 
@@ -24,9 +25,6 @@ class Course(models.Model):
     semesterincareer = models.IntegerField() #1 to 10
     catedras = models.IntegerField()
     ayudantias = models.IntegerField()
-
-
-
 
 
 class Section(models.Model):
