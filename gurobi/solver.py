@@ -2,62 +2,86 @@ import gurobipy as gp
 from gurobipy import GRB, quicksum
 import numpy as np
 def solve(data):
-    PI = np.array([[1,0,0,0],
-                  [0,1,0,0],
-                  [0,1,0,0],
-                  [0,0,1,0],
-                  [0,0,0,1]])
-    PB = np.array([[1,0,0,0],
-                    [1,0,1,0],
-                    [1,1,1,0],
-                    [1,1,1,0],
-                    [1,1,1,0],
-                    [1,1,1,0],
-                    [1,1,1,0],
-                    [1,1,1,0],
-                    [1,1,0,1],
-                   [1,1,1,1]])
-    IS = np.array([[1,1,0,0,0],
-                    [0,0,1,0,0],
-                    [0,0,0,1,1],
-                    [0,0,0,0,0],
-                    [0,0,0,0,0],
-                    [0,0,0,0,0],
-                    [0,0,0,0,0],
-                    [0,0,0,0,0],
-                    [0,0,0,0,0],
-                   [0,0,0,0,0]])
-    C = np.array([2,2,2,2,2])
-    print(len(PB))
-    n_teachers = 4
-    n_blocks = 10
-    n_sections = 5
-    n_semesters = 10
-    P = list(range(n_teachers))
-    B = list(range(n_blocks))
-    I = list(range(n_sections))
-    S = list(range(n_semesters))
+    print(data)
+    teacher_blocks = {}
+    catedras=2
+    #print(data)
+    parsed_dict = {}
+    count = 0
+    teacher_index = 0
+    for i in data:
+        current_course =  i["name"]
+        current_teacher = i ["teacher"]
+        if current_teacher not in teacher_blocks:
+            #Teacher has the same timeslots for every course!
+            teacher_blocks[current_teacher] = {}
+            blocks = []
+            for bl in i["blocks"]:
+                blocks.append(bl[1] * 6 + bl[0])
+            teacher_blocks[current_teacher]["blocks"] = blocks
+            teacher_blocks[current_teacher]["index"] = teacher_index
+            teacher_index+=1
+        #
+        current_semester = int(i["global_semester"])
+        #Las secciones son independientes del curso, dependen netamente del profesor.
+        parsed_dict[current_course + " "+str(count)] = {}
+        parsed_dict[current_course + " "+str(count)]["index"] = count
+        parsed_dict[current_course + " "+str(count)]["teacher"] = current_teacher
+        parsed_dict[current_course + " "+str(count)]["semester"] = current_semester
+        count = count+1
+    print(teacher_blocks)
+    print(parsed_dict)
+    SI = np.zeros([10,int(len(parsed_dict))])
+    IP = np.zeros([len(parsed_dict), len(teacher_blocks)])
+    for key,value in parsed_dict.items():
+        #Primero, tenemos que asignar el semestre
+        SI[value["semester"]-1, value["index"]] = 1
+        teacher_idx = teacher_blocks[value["teacher"]]["index"]
+        IP[value["index"], teacher_idx] = 1
+    PB = np.zeros([30, len(teacher_blocks)])
+    for key,value in teacher_blocks.items():
+        idx = value["index"]
+        for i in value["blocks"]:
+            print(f"el profe {key} dicta en el horario {value}")
+            PB[i, idx] = 1
+    print(PB)
+    print(SI)
+    print(IP)
+    P = list(range(len(teacher_blocks)))
+    B = list(range(30))
+    I = parsed_dict
+    S = list(range(10))
+    C = 2
     md = gp.Model()
-    X = md.addVars(I,B,P, vtype= GRB.BINARY, name = "X")
-    md.setObjective(sum(X[i,b,p] for i in I for b in B for p in P), GRB.MINIMIZE)
+    X = md.addVars(I,B, vtype= GRB.BINARY, name = "X")
+    md.setObjective(sum(X[i,b] for i in I for b in B), GRB.MINIMIZE)
     #Cada seccion debe tener al menos C_i bloques (cantidad de catedras)
-    md.addConstrs(sum(X[i,b,p] for b in B for p in P) == C[i] for i in I )
+    md.addConstrs(sum(X[i,b] for b in B) == C for i in I )
     #Ningún curso se dicta en un mismo bloque
-    md.addConstrs(quicksum(X[i,b,p] for p in P for i in I if IS[s,i]==1 )<= 1 for b in B for s in S)
+    md.addConstrs(quicksum(X[i,b] for i in I if SI[s,I[i]["index"]]==1 )<= 1 for b in B for s in S)
+    #Ningún profe puede dar clases en un mismo bloque
+    md.addConstrs(sum(X[i,b] for b in B) == C for i in I )
     # # #Solo asignamos si el profe tiene disponible el bloque
-    md.addConstrs((0 <= X[i, b, p] for i in I for b in B for p in P))
-    md.addConstrs((X[i, b, p] <= PB[b, p] for i in I for b in B for p in P) )
+    md.addConstrs((0 <= X[i, b] for i in I for b in B))
+    md.addConstrs((X[i, b] <= PB[b, teacher_blocks[parsed_dict[i]["teacher"]]["index"]] for i in I for b in B) )
     #Solo asignamos si el profe dicta el curso
-    md.addConstrs((0 <= X[i, b, p] for i in I for b in B for p in P))
-    md.addConstrs((X[i, b, p] <= PI[i, p] for i in I for b in B for p in P) )
+    md.addConstrs((0 <= X[i, b] for i in I for b in B))
+    md.addConstrs((X[i, b] <= IP[I[i]["index"], teacher_blocks[parsed_dict[i]["teacher"]]["index"]] for i in I for b in B) )
+    for p in P:
+        for b in B:
+            var = gp.LinExpr()
+            for i in I:
+                if IP[I[i]["index"], p]:
+                    print("pasamos")
+                    var+=X[i,b]
+            md.addConstr(var<=1)
+
     md.optimize()
     print("Solucion optima")
-    for v in md.getVars():
-        print('%s: %g' % (v.varName, v.x))
-    print('Obj: %g' % md.objVal)
-
     for i in I:
         for b in B:
-          for p in P:
-            if X[i, b, p].x == 1:
-                print(f"Curso {i} asignado al bloque {b}, lo dicta el profesor {p}: X[{i},{b}] = 1")
+            if X[i, b].x == 1:
+                print(f"Curso {[parsed_dict[i]['index']]} asignado al bloque {b}, lo dicta el profesor {parsed_dict[i]['teacher']}: X[{i},{b}] = 1")
+    [print(i) for i in parsed_dict]
+    course = "Lenguajes de Programación 2"
+    print(teacher_blocks[parsed_dict[course]["teacher"]]["index"])

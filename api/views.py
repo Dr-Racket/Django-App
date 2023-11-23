@@ -6,7 +6,7 @@ from rest_framework.decorators import api_view, permission_classes
 from rest_framework import status
 from .models import Course, Teacher, Semester
 from .serializers import CourseSerializer, TeacherSerializer, SemesterSerializer
-
+from gurobi.solver import solve
 # Create your views here.
 
 @api_view(['GET'])
@@ -94,10 +94,8 @@ def getSemester(req):
 @permission_classes([AllowAny])
 def postAlgorithm(request):
     data = request.data
-
     #horarios = gurobi(data)
-    horarios = 0
-    print(data)
+    solve(data)
     return Response(data, status=status.HTTP_201_CREATED)
 
 """
