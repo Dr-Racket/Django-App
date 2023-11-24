@@ -7,6 +7,7 @@ def solve(data):
     catedras=2
     #print(data)
     parsed_dict = {}
+    blocks_idx = {}
     count = 0
     teacher_index = 0
     for i in data:
@@ -18,6 +19,7 @@ def solve(data):
             blocks = []
             for bl in i["blocks"]:
                 blocks.append(bl[1] * 6 + bl[0])
+                blocks_idx[bl[1]*6+bl[0]] = [bl[0], bl[1]]
             teacher_blocks[current_teacher]["blocks"] = blocks
             teacher_blocks[current_teacher]["index"] = teacher_index
             teacher_index+=1
@@ -78,10 +80,27 @@ def solve(data):
 
     md.optimize()
     print("Solucion optima")
+    results = []    
     for i in I:
+        c_block = []
         for b in B:
             if X[i, b].x == 1:
-                print(f"Curso {[parsed_dict[i]['index']]} asignado al bloque {b}, lo dicta el profesor {parsed_dict[i]['teacher']}: X[{i},{b}] = 1")
-    [print(i) for i in parsed_dict]
-    course = "Lenguajes de Programación 2"
-    print(teacher_blocks[parsed_dict[course]["teacher"]]["index"])
+                c_block.append(blocks_idx[b])
+            
+
+        #[0...29] => [[0,0], [1,0], ..., [5,4]] [hora, dia]
+        print({'id':parsed_dict[i]['index'],
+            'name': i,
+            'teacher': parsed_dict[i]['teacher'],
+            'blocks': c_block,  # Use c_block instead of B for the time slots
+            'semesterincareer': parsed_dict[i]['semester']})
+        results.append({
+            'id':parsed_dict[i]['index'],
+            'name': i,
+            'teacher': parsed_dict[i]['teacher'],
+            'blocks': c_block,  # Use c_block instead of B for the time slots
+            'semesterincareer': parsed_dict[i]['semester']
+        })
+    return results
+#dt =[{'id': 1, 'name': 'Ciencia e Ingeniería Computacional', 'teacher': 'Carol Moraga', 'blocks': [[0, 2], [0, 4], [1, 4], [2, 4]], 'global_semester': 8}, {'id': 2, 'name': 'Lenguajes de Programación', 'teacher': 'Carol Moraga', 'blocks': [[0, 2], [0, 4], [1, 2], [1, 4], [2, 3], [3, 3], [4, 4], [5, 4]], 'global_semester': 5}, {'id': 2, 'name': 'Lenguajes de Programación', 'teacher': 'Waldo Gálvez', 'blocks': [[0, 1], [1, 1], [2, 1], [3, 1], [4, 1], [5, 1]], 'global_semester': 5}]
+#solve(dt)

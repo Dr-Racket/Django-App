@@ -95,8 +95,7 @@ def getSemester(req):
 def postAlgorithm(request):
     data = request.data
     #horarios = gurobi(data)
-    solve(data)
-    return Response(data, status=status.HTTP_201_CREATED)
+    return Response(solve(data), status=status.HTTP_201_CREATED)
 
 """
 def get_algorithm_data(algorithm_id):
