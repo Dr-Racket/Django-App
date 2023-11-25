@@ -61,14 +61,10 @@ def solve(data):
     md.addConstrs(sum(X[i,b] for b in B) == C for i in I )
     #Ningún curso se dicta en un mismo bloque
     md.addConstrs(quicksum(X[i,b] for i in I if SI[s,I[i]["index"]]==1 )<= 1 for b in B for s in S)
-    #Ningún profe puede dar clases en un mismo bloque
-    md.addConstrs(sum(X[i,b] for b in B) == C for i in I )
     # # #Solo asignamos si el profe tiene disponible el bloque
-    md.addConstrs((0 <= X[i, b] for i in I for b in B))
     md.addConstrs((X[i, b] <= PB[b, teacher_blocks[parsed_dict[i]["teacher"]]["index"]] for i in I for b in B) )
     #Solo asignamos si el profe dicta el curso
-    md.addConstrs((0 <= X[i, b] for i in I for b in B))
-    md.addConstrs((X[i, b] <= IP[I[i]["index"], teacher_blocks[parsed_dict[i]["teacher"]]["index"]] for i in I for b in B) )
+    #md.addConstrs((X[i, b] <= IP[I[i]["index"], teacher_blocks[parsed_dict[i]["teacher"]]["index"]] for i in I for b in B) )
     for p in P:
         for b in B:
             var = gp.LinExpr()
