@@ -94,8 +94,11 @@ def getSemester(req):
 @permission_classes([AllowAny])
 def postAlgorithm(request):
     data = request.data
+    course_info = data['selectedTeachers']
+    blocks_info = data['selectedblockeds']
+    global_blocks_info = data['selectedBlockedsGlobal']
     #horarios = gurobi(data)
-    return Response(solve(data), status=status.HTTP_201_CREATED)
+    return Response(solve(course_info, blocks_info, global_blocks_info), status=status.HTTP_201_CREATED)
 
 """
 def get_algorithm_data(algorithm_id):

@@ -1,8 +1,12 @@
 import gurobipy as gp
 from gurobipy import GRB, quicksum
 import numpy as np
-def solve(data):
+def mapBlock(bl):
+    return bl[1] * 6 + bl[0]
+def solve(data, blockeds, blockeds_global):
     print(data)
+    print(blockeds)
+    print(blockeds_global)
     teacher_blocks = {}
     catedras=2
     #print(data)
@@ -18,18 +22,21 @@ def solve(data):
             teacher_blocks[current_teacher] = {}
             blocks = []
             for bl in i["blocks"]:
-                blocks.append(bl[1] * 6 + bl[0])
-                blocks_idx[bl[1]*6+bl[0]] = [bl[0], bl[1]]
+                block_idx = mapBlock(bl)
+                blocks.append(block_idx)
+                blocks_idx[block_idx] = [bl[0], bl[1]]
             teacher_blocks[current_teacher]["blocks"] = blocks
             teacher_blocks[current_teacher]["index"] = teacher_index
             teacher_index+=1
         #
-        current_semester = int(i["global_semester"])
+        current_semester = int(i["careerSemester"])
+        current_catedras = int(i['catedras'])
         #Las secciones son independientes del curso, dependen netamente del profesor.
         parsed_dict[current_course + " "+str(count)] = {}
         parsed_dict[current_course + " "+str(count)]["index"] = count
         parsed_dict[current_course + " "+str(count)]["teacher"] = current_teacher
         parsed_dict[current_course + " "+str(count)]["semester"] = current_semester
+        parsed_dict[current_course + " "+str(count)]["catedras"] = current_catedras
         count = count+1
     print(teacher_blocks)
     print(parsed_dict)
@@ -46,21 +53,38 @@ def solve(data):
         for i in value["blocks"]:
             print(f"el profe {key} dicta en el horario {value}")
             PB[i, idx] = 1
-    print(PB)
+    SB = np.zeros([10,30]) + 1
+    print(SB)
+    #Horarios protegidos por semestre
+    if (blockeds != None and  len(list(blockeds.keys())) >0):
+        for key,value in blockeds.items():
+            print(value)
+            semester = int(str(key).split(" ")[1])
+            for block in value:
+                block_idx = mapBlock(block)
+                SB[semester,block_idx] = 0
+    #Horarios protegidos globales
+    S = list(range(10))
+    if (blockeds_global != None and len(blockeds_global)>0):
+        for blocks in blockeds_global:
+            print(f"ESTEBLOKEES {blocks}")
+            block_idx = mapBlock(blocks)
+            for s in S:
+                SB[s,block_idx] = 0
     print(SI)
     print(IP)
     P = list(range(len(teacher_blocks)))
     B = list(range(30))
     I = parsed_dict
-    S = list(range(10))
+    
     C = 2
     md = gp.Model()
     X = md.addVars(I,B, vtype= GRB.BINARY, name = "X")
     md.setObjective(sum(X[i,b] for i in I for b in B), GRB.MINIMIZE)
     #Cada seccion debe tener al menos C_i bloques (cantidad de catedras)
-    md.addConstrs(sum(X[i,b] for b in B) == C for i in I )
+    md.addConstrs(sum(X[i,b] for b in B) == I[i]['catedras'] for i in I )
     #Ningún curso se dicta en un mismo bloque
-    md.addConstrs(quicksum(X[i,b] for i in I if SI[s,I[i]["index"]]==1 )<= 1 for b in B for s in S)
+    md.addConstrs(quicksum(X[i,b] for i in I if SI[s,I[i]["index"]]==1 )<= SB[s,b] for b in B for s in S)
     # # #Solo asignamos si el profe tiene disponible el bloque
     md.addConstrs((X[i, b] <= PB[b, teacher_blocks[parsed_dict[i]["teacher"]]["index"]] for i in I for b in B) )
     #Solo asignamos si el profe dicta el curso
@@ -70,7 +94,6 @@ def solve(data):
             var = gp.LinExpr()
             for i in I:
                 if IP[I[i]["index"], p]:
-                    print("pasamos")
                     var+=X[i,b]
             md.addConstr(var<=1)
 
