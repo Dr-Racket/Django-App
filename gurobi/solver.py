@@ -62,8 +62,9 @@ def solve(data, blockeds, blockeds_global):
             semester = int(str(key).split(" ")[1])
             for block in value:
                 block_idx = mapBlock(block)
-                SB[semester,block_idx] = 0
+                SB[semester -1,block_idx] = 0
     #Horarios protegidos globales
+    print(SB)
     S = list(range(10))
     if (blockeds_global != None and len(blockeds_global)>0):
         for blocks in blockeds_global:
